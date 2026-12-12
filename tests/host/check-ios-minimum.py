@@ -18,13 +18,13 @@ ROOT = Path(__file__).resolve().parents[2]
 lines = (ROOT / "app/Madeira.xcodeproj/project.pbxproj").read_text().split("\n")
 project = [l.strip() for i, l in enumerate(lines[:-1])
            if "IPHONEOS_DEPLOYMENT_TARGET" in l and "MADEIRA_BUNDLE_IDENTIFIER" in lines[i + 1]]
-assert project == ["IPHONEOS_DEPLOYMENT_TARGET = 18.0;"] * 2, project
+assert project == ["IPHONEOS_DEPLOYMENT_TARGET = 17.0;"] * 2, project
 helper = [l.strip() for i, l in enumerate(lines) if "IPHONEOS_DEPLOYMENT_TARGET" in l
           and any("JITHelper" in x for x in lines[i:i + 15])]
 assert set(helper) == {"IPHONEOS_DEPLOYMENT_TARGET = 26.0;"}, helper
 all_targets = {l.strip() for l in lines if "IPHONEOS_DEPLOYMENT_TARGET" in l}
-assert all_targets <= {"IPHONEOS_DEPLOYMENT_TARGET = 17.0;", "IPHONEOS_DEPLOYMENT_TARGET = 18.0;", "IPHONEOS_DEPLOYMENT_TARGET = 26.0;"}, all_targets
-print("PASS: the app's minimum is iOS 18.0; only the JIT helper extension needs iOS 26")
+assert all_targets <= {"IPHONEOS_DEPLOYMENT_TARGET = 17.0;", "IPHONEOS_DEPLOYMENT_TARGET = 26.0;"}, all_targets
+print("PASS: the app's minimum is iOS 17.0; only the JIT helper extension needs iOS 26")
 
 # Wave 3 (2026-10-19): HomeView.swift's Liquid Glass calls (and the file's home screen) are deleted; the compiler
 # enforces the rest: an iOS 26 API outside `#available` fails the build against the 18.0 target checked above.

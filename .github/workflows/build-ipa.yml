@@ -21,7 +21,7 @@ concurrency:
 jobs:
   build:
     # madeira-bcd: runs only in the owner's repository; a fork's run is skipped.
-    if: github.repository == 'thebcd69/madeira-bcd'
+    if: github.repository == 'thebcd69/madeira-bcd' || github.repository == 'KiwataHoko/bcd-games'
     runs-on: macos-15
     # contents: write only so the token can see DRAFT releases, which is where
     # the Metal Shader Converter installer is kept (drafts are not public).
@@ -3882,6 +3882,9 @@ jobs:
       - name: Patch winemetal frame generation below iOS 26
         run: python3 tools/patch-winemetal-framegen-ios26.py
 
+      - name: Patch winemetal for iOS 17.0
+        run: python3 tools/patch-winemetal-ios17.py
+
       # madeira-bcd (Porthole port, item 2): frame generation gets a live switch (the in-game menu, madeira_fgl_set), keeps the
       # interpolator of the size before as a spare (always: the rebuild storm of rounds 624/626), and with env.MADEIRA_PRESENT_FX = 1
       # (off by default) or their own keys a drawable gate, a GPU guard and a longer stall limit. Without the keys and without a
@@ -6397,6 +6400,7 @@ jobs:
       # and its installation pages (7-day pre-signed links) in the same bucket.
       # A signing/upload failure is caught by the private-bucket gate below.
       - name: Sign for OTA install (private bucket)
+        if: github.repository == 'thebcd69/madeira-bcd'
         id: ota
         continue-on-error: true
         env:
@@ -6420,10 +6424,18 @@ jobs:
       # private R2 bucket (the OTA step above). If that step did not succeed,
       # the build fails here instead of keeping the IPA somewhere public.
       - name: Check the IPA reached the private bucket
-        if: steps.ota.outcome != 'success'
+        if: github.repository == 'thebcd69/madeira-bcd' && steps.ota.outcome != 'success'
         run: |
           echo "::error::OTA signing/upload did not succeed: this build's IPA was not kept anywhere (no GitHub artifact by design)"
           exit 1
+
+      - name: Upload unsigned IPA artifact (fork)
+        if: github.repository == 'KiwataHoko/bcd-games'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Madeira-iPadOS17-unsigned-ipa
+          path: build-out/Madeira-*-unsigned.ipa
+          if-no-files-found: error
 
       # Full logs as an artifact -- the annotations above are truncated, and
       # digging them out of the raw job log is painful.
