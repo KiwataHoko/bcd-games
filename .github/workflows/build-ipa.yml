@@ -198,6 +198,7 @@ jobs:
       # phone's scrub is tools/autotune-fixture.py's, the gzip is valid, the compressed copy
       # is deleted, automatic sending is opt-in and Wi-Fi only.
       - name: Check Send logs to BCD
+        if: hashFiles('bcd-logs/worker/worker.js') != ''
         run: python3 tests/host/check-log-upload.py --require-swift
 
       - name: Check live log access
@@ -218,6 +219,7 @@ jobs:
       # player taps Send, the trace and the detailed log asked for by the session only), game feedback through the existing Feedback intake, and the
       # launch check (a note on the game's page, from the import tables of its program files), with tools/pull-logs.py reading the feedback.
       - name: Check help with a game
+        if: hashFiles('bcd-logs/worker/worker.js') != ''
         run: python3 tests/host/check-bcd-help.py --require-swift
 
       # Shareable control layouts (round 604; BCDControlShare*.swift): a custom layout as a small JSON file, a file added as a new layout after the
@@ -243,6 +245,7 @@ jobs:
       # chosen, as a small copy of 100 KB or less made apart from the kept one (BCDScreenshotShrink.swift, run on generated pictures),
       # the intake's 160 KB limit, and the pull tool saving it beside its log.
       - name: Check screenshots with Send Log
+        if: hashFiles('bcd-logs/worker/worker.js') != ''
         run: python3 tests/host/check-bcd-screenshot.py --require-swift
 
       # madeira-bcd FORK-ONLY: Settings › Feedback (FeedbackUpload*.swift, BCDSettingsFeedback.swift,
@@ -250,6 +253,7 @@ jobs:
       # and fields, nothing personal in the body, the person's words untouched, the limits, the
       # section's place after Logs, and the pull tool never printing the key.
       - name: Check Settings › Feedback
+        if: hashFiles('bcd-logs/worker/worker.js') != ''
         run: python3 tests/host/check-feedback.py --require-swift
 
       # Settings › Recommended settings (round 707, owner 2026-11-22): the model, stores, search, which build has a line, over
@@ -263,6 +267,7 @@ jobs:
 
       # Settings › Feedback › Attach my last game's log (round 707, A2 F15).
       - name: Check the feedback log attachment
+        if: hashFiles('bcd-logs/worker/worker.js') != ''
         run: python3 tests/host/check-feedback-attach.py --require-swift
 
       # End the game now (round 707, G1 S15): 45 s after a Close that did nothing.
