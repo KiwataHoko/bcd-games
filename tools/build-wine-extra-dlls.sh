@@ -552,7 +552,7 @@ fi
 if [ -n "$OGL" ]; then
     og="$B/dlls/opengl32/arm64ec-windows/opengl32.dll"
     og_tmp="$SHIP/opengl32-optin.dll.tmp"
-    if git -C "$R/wine" diff --quiet -- dlls/opengl32 && grep -q "ios_wow_host_ptr" "$R/wine/dlls/opengl32/unix_private.h"; then
+    if git -C "$R/wine" diff --quiet -- dlls/opengl32 ':!dlls/opengl32/unix_private.h' && grep -q "ios_wow_host_ptr" "$R/wine/dlls/opengl32/unix_private.h"; then
         rm -f "$og" "$B"/dlls/opengl32/arm64ec-windows/*.o
         make -C "$B" -j"$JOBS" dlls/opengl32/arm64ec-windows/opengl32.dll > "$B.opengl32.log" 2>&1
         if [ -f "$og" ] && cp "$og" "$og_tmp" && "$MINGW/arm64ec-w64-mingw32-strip" --strip-debug "$og_tmp"; then
