@@ -85,13 +85,16 @@ def main() -> int:
     if "MTLCopyAllDevices()" not in src:
         print(f"::warning::{PATH}: MTLCopyAllDevices() not found")
     else:
-        # Insert helper before the first occurrence of MTLCopyAllDevices()
-        # Specifically after the last #include / #import block at the top
-        m = re.search(r"^(?:#(?:include|import)\s+[^\n]+\n)+", src, re.MULTILINE)
-        if m:
-            src = src[: m.end()] + HELPER + src[m.end() :]
+        # Insert helper at top-level scope right before the first function using
+        # MTLCopyAllDevices(), ensuring Foundation/Metal headers are already imported.
+        idx = src.find("MTLCopyAllDevices()")
+        func_ends = list(re.finditer(r"^\}[ \t]*\n", src[:idx], re.MULTILINE))
+        if func_ends:
+            insert_at = func_ends[-1].end()
         else:
-            src = HELPER + src
+            pp_lines = list(re.finditer(r"^#(?:import|include|endif)[^\n]*\n", src[:idx], re.MULTILINE))
+            insert_at = pp_lines[-1].end() if pp_lines else 0
+        src = src[:insert_at] + HELPER + src[insert_at:]
         src = src.replace("MTLCopyAllDevices()", "madeira_copy_all_devices()")
         # Restore the one inside our own helper
         src = src.replace("return madeira_copy_all_devices();", "return MTLCopyAllDevices();", 1)
