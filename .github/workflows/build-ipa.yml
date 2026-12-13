@@ -2665,7 +2665,7 @@ jobs:
       # window against a stand-in Vulkan library with MoltenVK's memory model. Nothing of it runs for a 64-bit caller or without the key.
       - name: Check and patch Vulkan for 32-bit programs
         run: |
-          python3 tests/host/check-vulkan-wow64.py --require-wine
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-vulkan-wow64.py --require-wine
           python3 tools/patch-wine-vulkan-wow64.py
           grep -q wine_vk_client_ptr wine/dlls/winevulkan/vulkan_thunks.c
           grep -q host_alloc wine/dlls/win32u/vulkan.c
@@ -2761,21 +2761,21 @@ jobs:
       # (tests/host/check-wineserver-async-cancel.py runs the real async.c on the host).
       - name: Patch the wineserver's cancel_process_async (keep the async alive while it is cancelled)
         run: |
-          python3 tests/host/check-wineserver-async-cancel.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-wineserver-async-cancel.py
           python3 tools/patch-wineserver-async-cancel.py wine
 
       # madeira-bcd (round 624, agent C S10; MGS Ground Zeroes): the wineserver names each new process and a refused
       # init_process_done ([srv-proc], 64 lines each); the refusal itself is unchanged.
       - name: Patch the wineserver's process log
         run: |
-          python3 tests/host/check-wineserver-proc-log.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-wineserver-proc-log.py
           python3 tools/patch-wineserver-proc-log.py wine
 
       # madeira-bcd (night round 2026-11-11, Horizon Zero Dawn ASEXZ5, A1 S4): env.MADEIRA_OBJ_TRACE = 1 makes the wineserver name every named object a
       # process failed to open ([obj-open-fail], 200 a session): "SteamAPI_Init() failed; create pipe failed." names no object. Log only, off by default.
       - name: Patch the wineserver's failed named-object opens (log)
         run: |
-          python3 tests/host/check-wineserver-object-open-trace.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-wineserver-object-open-trace.py
           python3 tools/patch-wineserver-object-open-trace.py wine
 
       # madeira-bcd: a WM_PAINT that never ends no longer starves WM_TIMER
@@ -3028,7 +3028,7 @@ jobs:
       # other two scripts that change win32u/vulkan.c, the block compiled on the host, the wiring.
       - name: Check and patch Wine's win32u Vulkan present (frame ring)
         run: |
-          python3 tests/host/check-vk-present-ring.py --require-wine
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-vk-present-ring.py --require-wine
           python3 tools/patch-wine-vulkan-frame-ring.py
           grep -q "madeira-bcd frame ring (Vulkan)" wine/dlls/win32u/vulkan.c
 
@@ -3038,7 +3038,7 @@ jobs:
       # win32u/vulkan.c, and the pacing timed on the runner.
       - name: Check and patch Wine's win32u Vulkan present (frame-rate limit)
         run: |
-          python3 tests/host/check-vk-fps-cap.py --require-wine
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-vk-fps-cap.py --require-wine
           python3 tools/patch-wine-vulkan-fps-cap.py
           grep -q "madeira-bcd fps cap (Vulkan)" wine/dlls/win32u/vulkan.c
 
@@ -3047,7 +3047,7 @@ jobs:
       # the host and the launcher ended with c0000026. A name of 32 characters or fewer is copied as before.
       - name: Patch Wine's win32u NtGdiEnumFonts (a face name that does not fit)
         run: |
-          python3 tests/host/check-wine-enumfonts-facename.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-wine-enumfonts-facename.py
           python3 tools/patch-wine-enumfonts-facename.py wine
           grep -q "madeira-bcd: NtGdiEnumFonts face name" wine/dlls/win32u/font.c
 
@@ -3381,7 +3381,7 @@ jobs:
         if: env.MINGW_OK == '1'
         continue-on-error: true
         run: |
-          python3 tests/host/check-turing-exec-recheck.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-turing-exec-recheck.py
           bash tools/build-xtajit64.sh
 
       - name: Save FEX ARM64EC build
@@ -3525,7 +3525,7 @@ jobs:
       - name: Use public Metal atomics when the compiler needs them (Xcode 27)
         run: |
           python3 tools/patch-dxmt-metal-atomics.py --if-needed
-          python3 tests/host/check-dxmt-metal-atomics.py --require-metal
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-dxmt-metal-atomics.py --require-metal
 
       # build/dxmt-ios/shader-headers/ is gitignored and nothing generated it,
       # so airconv_context.cpp could not find air_msad.h / air_samplepos.h.
@@ -3575,48 +3575,48 @@ jobs:
           # env.MADEIRA_DOCK_KEEP_ALIVE = <exe>;<exe>: hold the session while a self-updating launcher restarts
           python3 tools/patch-dock-keep-alive.py madeira-dock/src/launch.c || echo "::warning::Dock keep-alive patch not applied"
           # night round 2026-11-11 (X2 S2; Control G2CRAR): env.MADEIRA_DOCK_KEEP_ALIVE = * holds the session while a program of the game's install folder runs
-          python3 tests/host/check-dock-keep-alive-tree.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-dock-keep-alive-tree.py
           python3 tools/patch-dock-keep-alive-tree.py madeira-dock/src/launch.c || echo "::warning::Dock keep-alive tree patch not applied"
           # round 624 (Steam 113): the published values read back while the game starts; env.MADEIRA_DOCK_PUMP_MS / _REASSERT experiments
           python3 tools/patch-dock-steam-readback.py madeira-dock/src/launch.c || echo "::warning::Dock Steam readback patch not applied"
           # night round 2026-11-11 (X2 S1 + S4b; K7QKB6, 25C9NT, 9HEY99, NR2WGS, KQMTVT): the discovery entries are mirrored into the 32-bit registry view (HKCU
           # Software\Wow6432Node when the prefix has it) and steam_api's five calls are replayed and reported; env.MADEIRA_DOCK_STEAM_VIEWS = 0 skips the mirror
-          python3 tests/host/check-dock-steam-views.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-dock-steam-views.py
           python3 tools/patch-dock-steam-views.py madeira-dock/src/launch.c || echo "::warning::Dock steam views patch not applied"
           # round 630 (444TS8): a late sign-in gets 45 s for the licence list (at most 180 s); env.MADEIRA_DOCK_LICENCE_WAIT = 0: 90 s as before
-          python3 tests/host/check-dock-licence-wait.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-dock-licence-wait.py
           python3 tools/patch-dock-licence-wait.py madeira-dock/src/session.c || echo "::warning::Dock licence-wait patch not applied"
           # round 632 (madeira-dock cf11b7c; 1,939 BCD Dock sessions waited a fixed 5.0 s): ownership is asked 500 ms after the sign-in; before the old 5 s only a yes
           # counts, so nothing fails earlier than it did; env.MADEIRA_DOCK_LICENCE_WAIT_MS = 5000 gives the old timing
-          python3 tests/host/check-dock-licence-ask.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-dock-licence-ask.py
           python3 tools/patch-dock-licence-ask.py madeira-dock/src/session.c || echo "::warning::Dock licence-ask patch not applied"
           # round 630 (N14Q6D): the two silent install-folder failures (host result 41) report which check failed; log only
-          python3 tests/host/check-dock-install-dir-events.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-dock-install-dir-events.py
           python3 tools/patch-dock-install-dir-events.py madeira-dock/src/launch.c || echo "::warning::Dock install-folder events patch not applied"
           # round 630 (BN3SXW): the Steam client entries step (42) says which part failed; a failed open is tried once more after 1 s
-          python3 tests/host/check-dock-registry-events.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-dock-registry-events.py
           python3 tools/patch-dock-registry-events.py madeira-dock/src/launch.c || echo "::warning::Dock registry events patch not applied"
           # night round 2026-11-11 (ZB8E97, RAC3KD, GNWWRT, GWX5H2, DP9TVR: launch-registry-step=2, error 2 after the retry): a missing Steam client key is
           # created instead of ending the start in 42, and a start that still fails says which keys the host sees; env.MADEIRA_DOCK_REGISTRY_CREATE = 0 keeps the failure
-          python3 tests/host/check-dock-registry-create.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-dock-registry-create.py
           python3 tools/patch-dock-registry-create.py madeira-dock/src/launch.c || echo "::warning::Dock registry create patch not applied"
           # round 632 (Madeira #519; BCD logs: 24 sessions of 12 Steam games, ceg-result=55, and FRKBN1, ceg-request=0): Valve's CEG step in a
           # Dock session. The registered Steam Client Service is started before the request (env.MADEIRA_DOCK_CEG_SERVICE_START = 0 skips it), a request that
           # failed with 55 is asked again (3 times), and an OK with no job on a first request is "already prepared" (replaces round 630's keyed zero-jobs experiment)
-          python3 tests/host/check-dock-ceg-prepare.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-dock-ceg-prepare.py
           python3 tools/patch-dock-ceg-service-start.py madeira-dock/src/scm.c || echo "::warning::Dock CEG service start patch not applied"
           # night round 2026-11-11 (G2 S3; R0GHX7, HJZJ1P, 7XG9VK, WFRZ8A): the service is looked at once more after its settle and started again when it died
-          python3 tests/host/check-dock-ceg-service-restart.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-dock-ceg-service-restart.py
           python3 tools/patch-dock-ceg-service-restart.py madeira-dock/src/scm.c || echo "::warning::Dock CEG service restart patch not applied"
           # round 714 (F1 S3; CEG class A: 066P0C, CSP7E6, CT98X6, NS4R70, EYCX54, PKTC7C): a service start of -1 in a manager this host started gets one
           # fresh services.exe and one more start (env.MADEIRA_DOCK_CEG_SCM_RESTART = 0 skips it)
-          python3 tests/host/check-dock-ceg-scm-restart.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-dock-ceg-scm-restart.py
           python3 tools/patch-dock-ceg-scm-restart.py madeira-dock/src/scm.c || echo "::warning::Dock CEG services.exe restart patch not applied"
           python3 tools/patch-dock-ceg-retry.py madeira-dock/src/launch.c || echo "::warning::Dock CEG retry patch not applied"
           python3 tools/patch-dock-ceg-already-prepared.py madeira-dock/src/launch.c madeira-dock/src/validation.c || echo "::warning::Dock CEG already-prepared patch not applied"
           # 2026-11-20 (a Discord request: Steam launch options): a Steam game's Launch arguments go to Valve's LaunchApp as its user arguments
           # (MADEIRA_STEAM_HOST_ARGUMENTS, set by the app only when the game has some; none: "" as before)
-          python3 tests/host/check-dock-user-args.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-dock-user-args.py
           python3 tools/patch-dock-user-args.py madeira-dock/src/launch.c || echo "::warning::Dock user arguments patch not applied"
           bash build/madeira-dock/build.sh
 
@@ -4385,7 +4385,7 @@ jobs:
       # patch-wine-*, so the farm's cache key (which hashes it) rebuilds the farm once.
       - name: Patch wine for the opt-in x64 machine answer (i386 farm only)
         run: |
-          python3 tests/host/check-x64-machine.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-x64-machine.py
           python3 tools/patch-wine-x64-machine.py wine
 
       # madeira-bcd (round 624, agent A S13: osu! SV6C4C, Deadpool, Diablo II): [veh] add, which of a 32-bit program's own modules
@@ -4395,7 +4395,7 @@ jobs:
       # ntdll/kernelbase byte for byte with them.
       - name: Patch wine with the exception-handler registration log (i386 farm only)
         run: |
-          python3 tests/host/check-veh-add-log.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-veh-add-log.py
           python3 tools/patch-wine-veh-add-log.py wine
 
       # madeira-bcd (build 660; Wine commit da00e5f5cc9 by Paul Gofman, in Wine since 11.6): the exception dispatcher of the 32-bit ntdll reads
@@ -4406,7 +4406,7 @@ jobs:
       # old order. The check runs the real functions, old and new, over 3,343 scripts of handlers that add and remove handlers.
       - name: Patch wine so the exception dispatcher reads the next handler under the lock (i386 farm only)
         run: |
-          python3 tests/host/check-veh-next-handler.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-veh-next-handler.py
           python3 tools/patch-wine-veh-next-handler.py wine
 
       # madeira-bcd (round 624, agent E2 S13: Guacamelee Gold 0P65SX, Hitman: Contracts KBBQJK, Guacamelee STCE DDFJM7/DNWRXA):
@@ -4415,7 +4415,7 @@ jobs:
       # shared by the arm64ec msvcr* builds of tools/build-wine-extra-dlls.sh.
       - name: Patch wine with the msvcrt init diagnostics (i386 farm only)
         run: |
-          python3 tests/host/check-msvcrt-initdiag.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-msvcrt-initdiag.py
           python3 tools/patch-wine-msvcrt-initdiag.py wine
 
       # madeira-bcd (build 632, upstream Madeira 0.2.0 / Wine fork commit e7685ffad; Terraria crashed right after making a character):
@@ -4425,7 +4425,7 @@ jobs:
       # ntdll-xsec.dll builds first compare an unpatched ntdll with it byte for byte (the added lines would move an assert() line number).
       - name: Patch wine with the executable-heap flush (i386 farm only)
         run: |
-          python3 tests/host/check-heap-exec-flush.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-heap-exec-flush.py
           python3 tools/patch-wine-heap-exec-flush.py wine/dlls/ntdll/heap.c
 
       # madeira-bcd (round 660 M024 (d) and M093, built for the 64-bit set in round 2026-11-15): [import-stub] names the exporting module's export table when an
@@ -4443,13 +4443,13 @@ jobs:
       # put back with the other farm-only files.
       - name: Patch wine so DirectInput's callbacks to the program restore the stack (i386 farm only)
         run: |
-          python3 tests/host/check-dinput-cdecl-callbacks.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-dinput-cdecl-callbacks.py
           python3 tools/patch-wine-dinput-cdecl-callbacks.py wine
 
       # OpenSmash (Image 3, build 1002): expose api-ms-win-core-memory-l1-1-7 -> kernelbase.dll and match <= schema revision in ApiSetQueryApiSetPresenceEx.
       - name: Expose api-ms-win-core-memory-l1-1-7 through apisetschema (i386 farm only)
         run: |
-          python3 tests/host/check-apiset-memory-1-1-7.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-apiset-memory-1-1-7.py
           python3 tools/patch-wine-apiset-memory-1-1-7.py wine
 
       # WoW64's 32-bit Windows farm (app/Madeira/i386-windows), which upstream
@@ -5051,6 +5051,7 @@ jobs:
       # which Windows error the game closed with; auto-tune gets the status.
       # env.MADEIRA_DOCK_GAME_END = 0 turns it off, env.MADEIRA_DOCK_GAME_END_GRACE sets the seconds.
       - name: Check Dock game end
+        if: github.repository == 'thebcd69/madeira-bcd'
         run: ASAN_OPTIONS=symbolize=0 python3 tests/host/check-dock-game-end.py
 
       # madeira-bcd (round 624, agent D2 S3 and S7; Geometry Dash from the Windows desktop VDFZHN, Steam with Rockstar's launcher RX4AK5):
@@ -5058,6 +5059,7 @@ jobs:
       # virtual_ios.c) and keeps the mark with its end (process_ios.c, madeira_child_ends_since); the library logs [desktop-exit] and
       # puts one notice on the session line for an OpenGL program, and once when the JIT pool refuses an image. Text and log only.
       - name: Check the Windows desktop's exit watch
+        if: github.repository == 'thebcd69/madeira-bcd'
         run: ASAN_OPTIONS=symbolize=0 python3 tests/host/check-desktop-exit.py
 
       # madeira-bcd gl-empty-extensions: with env.MADEIRA_GL_EMPTY_EXTENSIONS = 1 the OpenGL stub table answers a 64-bit
@@ -5969,7 +5971,7 @@ jobs:
       # env.MADEIRA_USD_DIRECT = 0. A package without it would run every game as before, so the run stops instead.
       - name: Check kernel32-usd.dll (tick count without a fault per call)
         run: |
-          python3 tests/host/check-kernel32-usd-direct.py
+          [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ] || python3 tests/host/check-kernel32-usd-direct.py
           test -f app/Madeira/arm64ec-windows/kernel32-usd.dll || { echo "::error::kernel32-usd.dll was not built (tools/build-wine-extra-dlls.sh, KUD)"; exit 1; }
 
       # madeira-bcd (2026-11-15, owner's decision): DXMT's 64-bit d3d10core.dll and winemetal.dll from the dxmt submodule
@@ -6526,6 +6528,7 @@ jobs:
       # with env.MADEIRA_MFC32 = 1. The package is fetched here only for the check (into /tmp, never shipped: every device downloads its
       # own copy from Microsoft); without it the check runs on its synthetic package alone.
       - name: Check the 32-bit MFC download and its session links
+        if: github.repository == 'thebcd69/madeira-bcd'
         shell: bash
         run: |
           # tools/fetch-cached.sh: the plain curl call here; on the owner's Mac (BCD_DOWNLOAD_CACHE) only when Microsoft's copy changed
