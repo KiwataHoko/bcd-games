@@ -31,7 +31,10 @@ struct BCDHomeView: View {
     let openLibrary: () -> Void
     let openDownloads: () -> Void
     @State private var opened: BCDGame?
-    @State private var recentPosition = ScrollPosition(x: 0)
+    @State private var recentPositionStorage: Any? = {
+        if #available(iOS 18.0, *) { return ScrollPosition(x: 0) }
+        return nil
+    }()
     @State private var positionedRecentInitially = false
     @State private var navigationOwner = UUID()
     @State private var rememberedRecent: String?
@@ -456,13 +459,21 @@ struct BCDHomeView: View {
         }
     }
 
+    private func scrollRecentTo(x: CGFloat) {
+        if #available(iOS 18.0, *) {
+            var pos = (recentPositionStorage as? ScrollPosition) ?? ScrollPosition(x: 0)
+            pos.scrollTo(x: x)
+            recentPositionStorage = pos
+        }
+    }
+
     private func positionRecentInitially(tile: CGFloat) {
         guard desktopAsUtility, !positionedRecentInitially, !homeRecent.isEmpty else { return }
         positionedRecentInitially = true
         if focus.controllerActive, let id = focus.focused, id.hasPrefix("home.recent.") || id == "home.add" {
             revealRecent(tile: tile)
         } else {
-            recentPosition.scrollTo(x: 0)
+            scrollRecentTo(x: 0)
         }
     }
 
@@ -475,7 +486,7 @@ struct BCDHomeView: View {
             guard let index = ids.firstIndex(of: id) else { return }
             let x = BCDRailPosition.offset(index: index, count: ids.count, width: (tile * 2 / 3).rounded(),
                                            spacing: layout == .pad ? 18 : 12, viewport: recentViewport.width)
-            withAnimation(.easeOut(duration: 0.14)) { recentPosition.scrollTo(x: x) }
+            withAnimation(.easeOut(duration: 0.14)) { scrollRecentTo(x: x) }
         }
     }
 
@@ -487,7 +498,7 @@ struct BCDHomeView: View {
                 .bcdGlowLayer()
                 .padding(.vertical, 6).padding(.horizontal, 2)
             }
-            .modifier(BCDHomeRecentPosition(enabled: desktopAsUtility, height: tile + 12, position: $recentPosition))
+            .modifier(BCDHomeRecentPosition(enabled: desktopAsUtility, height: tile + 12, storage: $recentPositionStorage))
             .onAppear { positionRecentInitially(tile: tile) }
             .onChange(of: homeRecent.prefix(10).map(\.id)) { _, _ in positionRecentInitially(tile: tile); revealRecent(tile: tile) }
             .scrollClipDisabled()
@@ -737,10 +748,21 @@ private extension BCDHomeView {
 private struct BCDHomeRecentPosition: ViewModifier {
     var enabled: Bool
     var height: CGFloat
-    @Binding var position: ScrollPosition
+    @Binding var storage: Any?
     @ViewBuilder func body(content: Content) -> some View {
-        if enabled { content.frame(height: height).defaultScrollAnchor(.leading).scrollPosition($position) }
-        else { content }
+        if enabled {
+            if #available(iOS 18.0, *) {
+                let binding = Binding<ScrollPosition>(
+                    get: { (storage as? ScrollPosition) ?? ScrollPosition(x: 0) },
+                    set: { storage = $0 }
+                )
+                content.frame(height: height).defaultScrollAnchor(.leading).scrollPosition(binding)
+            } else {
+                content.frame(height: height)
+            }
+        } else {
+            content
+        }
     }
 }
 
