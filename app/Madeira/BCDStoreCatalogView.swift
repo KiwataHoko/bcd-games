@@ -53,34 +53,7 @@ struct BCDStoreCatalogView: View {
         }
         VStack(spacing: 0) {
             controls
-            ScrollViewReader { reader in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 10) {
-                        ForEach(groups.map { $0.0 }, id: \.self) { provider in
-                            if let games = groups.first(where: { $0.0 == provider })?.1 {
-                                Text(provider.title)
-                                    .font(BCDStyle.heading(19)).accessibilityAddTraits(.isHeader)
-                                    .padding(.top, 7)
-                                ForEach(games) { game in
-                                    row(game).id(id(game))
-                                }
-                            }
-                        }
-                        if groups.isEmpty { empty }
-                    }
-                    .padding(.horizontal, layout.gutter).padding(.vertical, 12)
-                }
-                .scrollDismissesKeyboard(.interactively)
-                .onScrollPhaseChange { _, phase in if phase == .interacting { focus.touched() } }
-                .onAppear { register(paths) }
-                .onChange(of: paths) { _, changed in register(changed) }
-                .onChange(of: focus.focused) { _, target in
-                    guard let target, focus.controllerActive,
-                          let row = paths.first(where: { $0.contains(target) })?.first else { return }
-                    withAnimation(.easeOut(duration: 0.18)) { reader.scrollTo(row, anchor: .center) }
-                }
-                .onDisappear { focus.removeNavigator("store.game.", owner: navigationOwner) }
-            }
+            catalogScrollView(groups: groups, paths: paths)
         }
         .onChange(of: searchRequest) { _, _ in toggleSearch() }
         .onChange(of: availableProviders) { _, providers in
@@ -92,6 +65,35 @@ struct BCDStoreCatalogView: View {
         }
         .bcdGamePage($opening, from: "Store", startInstall: openToInstall)
         .bcdCompatibility($reviewing)
+    }
+
+    private func catalogScrollView(groups: [(BCDStoreFront, [BCDGame])], paths: [[String]]) -> some View {
+        ScrollViewReader { reader in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 10) {
+                    ForEach(groups, id: \.0) { provider, games in
+                        Text(provider.title)
+                            .font(BCDStyle.heading(19)).accessibilityAddTraits(.isHeader)
+                            .padding(.top, 7)
+                        ForEach(games) { game in
+                            row(game).id(id(game))
+                        }
+                    }
+                    if groups.isEmpty { empty }
+                }
+                .padding(.horizontal, layout.gutter).padding(.vertical, 12)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .bcdOnScrollInteracting { focus.touched() }
+            .onAppear { register(paths) }
+            .onChange(of: paths) { _, changed in register(changed) }
+            .onChange(of: focus.focused) { _, target in
+                guard let target, focus.controllerActive,
+                      let row = paths.first(where: { $0.contains(target) })?.first else { return }
+                withAnimation(.easeOut(duration: 0.18)) { reader.scrollTo(row, anchor: .center) }
+            }
+            .onDisappear { focus.removeNavigator("store.game.", owner: navigationOwner) }
+        }
     }
 
     private var controls: some View {

@@ -595,31 +595,44 @@ private struct BCDDuoFrontEnd: View {
     /// system navigation, switch TabView to .tabBarOnly so UIKit does not render a second
     /// system sidebar or stray sidebar-toggle chrome alongside BCDArcadeNavigation.
     @ViewBuilder private var nativeTabs: some View {
-        let tabs = TabView(selection: Binding(get: { tab }, set: select)) {
-            ForEach(BCDDuoTab.visible) { item in
-                Tab(item.title, systemImage: item.symbol, value: item) {
+        if #available(iOS 18.0, *) {
+            let tabs = TabView(selection: Binding(get: { tab }, set: select)) {
+                ForEach(BCDDuoTab.visible) { item in
+                    Tab(item.title, systemImage: item.symbol, value: item) {
+                        page(item)
+                            .tint(BCDStyle.lavender)
+                            .toolbarVisibility(usesArcadeBar || hideTabsForController ? .hidden : .visible, for: .tabBar)
+                    }
+                    .badge(item == .downloads ? store.downloads.count : 0)
+                }
+            }
+            if usesArcadeBar || hideTabsForController {
+                tabs.tabViewStyle(.tabBarOnly)
+            } else {
+                tabs
+                    .tabViewStyle(.sidebarAdaptable)
+                    .defaultAdaptableTabBarPlacement(.sidebar)
+                    .tabViewSidebarHeader {
+                        if !BCDInterfaceDesign.isEdition {
+                            Label("BCD", systemImage: "gamecontroller.fill")
+                                .font(.title2.bold()).padding(.vertical, 12)
+                        }
+                    }
+                    .tabViewSidebarFooter {
+                        jitStatus.padding(.vertical, 10)
+                    }
+            }
+        } else {
+            TabView(selection: Binding(get: { tab }, set: select)) {
+                ForEach(BCDDuoTab.visible) { item in
                     page(item)
                         .tint(BCDStyle.lavender)
-                        .toolbarVisibility(usesArcadeBar || hideTabsForController ? .hidden : .visible, for: .tabBar)
+                        .toolbar(usesArcadeBar || hideTabsForController ? .hidden : .visible, for: .tabBar)
+                        .tabItem { Label(item.title, systemImage: item.symbol) }
+                        .badge(item == .downloads ? store.downloads.count : 0)
+                        .tag(item)
                 }
-                .badge(item == .downloads ? store.downloads.count : 0)
             }
-        }
-        if usesArcadeBar || hideTabsForController {
-            tabs.tabViewStyle(.tabBarOnly)
-        } else {
-            tabs
-                .tabViewStyle(.sidebarAdaptable)
-                .defaultAdaptableTabBarPlacement(.sidebar)
-                .tabViewSidebarHeader {
-                    if !BCDInterfaceDesign.isEdition {
-                        Label("BCD", systemImage: "gamecontroller.fill")
-                            .font(.title2.bold()).padding(.vertical, 12)
-                    }
-                }
-                .tabViewSidebarFooter {
-                    jitStatus.padding(.vertical, 10)
-                }
         }
     }
 

@@ -439,6 +439,15 @@ extension View {
     func bcdButtons(_ focus: BCDFocus, _ list: [(BCDHint, () -> Void)]) -> some View {
         onAppear { focus.setHandlers(list) }
     }
+
+    /// Notifies `action` when interactive scrolling starts on iOS 18+ (no-op on iOS 17).
+    @ViewBuilder func bcdOnScrollInteracting(_ action: @escaping () -> Void) -> some View {
+        if #available(iOS 18.0, *) {
+            onScrollPhaseChange { _, phase in if phase == .interacting { action() } }
+        } else {
+            self
+        }
+    }
 }
 
 /// One hint in the bottom bar: the button's glyph and what it does.

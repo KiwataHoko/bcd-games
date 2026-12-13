@@ -80,7 +80,7 @@ struct BCDHomeView: View {
             // The ring of the first card is drawn above the card's top edge: the fade of the top 14 pt would
             // hide it (nothing scrolls under it while the hint bar is up, the page fits).
             .modifier(BCDSoftTopEdge(height: short || BCDInterfaceDesign.isEdition ? 0 : 14))
-            .onScrollPhaseChange { _, phase in if desktopAsUtility && phase == .interacting { focus.touched() } }
+            .bcdOnScrollInteracting { if desktopAsUtility { focus.touched() } }
             .onChange(of: focus.focused) { _, _ in revealHome(verticalScroll) }
             .onChange(of: focus.controllerActive) { _, _ in homeScrollSection = nil; revealHome(verticalScroll) }
             .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
@@ -502,7 +502,7 @@ struct BCDHomeView: View {
             .onAppear { positionRecentInitially(tile: tile) }
             .onChange(of: homeRecent.prefix(10).map(\.id)) { _, _ in positionRecentInitially(tile: tile); revealRecent(tile: tile) }
             .scrollClipDisabled()
-            .onScrollPhaseChange { _, phase in if desktopAsUtility && phase == .interacting { focus.touched() } }
+            .bcdOnScrollInteracting { if desktopAsUtility { focus.touched() } }
             .onChange(of: focus.focused) { _, _ in revealRecent(tile: tile) }
             .onChange(of: focus.controllerActive) { _, _ in revealRecent(tile: tile) }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(BCDFocus.space)) } action: { frame in recentViewport = frame; revealRecent(tile: tile) }
