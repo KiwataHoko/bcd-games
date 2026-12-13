@@ -44,10 +44,15 @@ _msc_resolve() {
         { _msc_fail "vendored converter headers do not match $vend/SHA256SUMS"; return 1; }
     MSC_INCLUDE="$vend/include"
 
-    [[ -f "$ios_lib" ]] || { _msc_fail "missing $ios_lib"; return 1; }
-    have="$(shasum -a 256 "$ios_lib" | cut -d' ' -f1)"
-    [[ "$have" == "$ios_lib_sha" ]] ||
-        { _msc_fail "$ios_lib hash mismatch (expected $ios_lib_sha, found $have)"; return 1; }
+    if [[ -f "$ios_lib" ]]; then
+        have="$(shasum -a 256 "$ios_lib" | cut -d' ' -f1)"
+        [[ "$have" == "$ios_lib_sha" ]] ||
+            { _msc_fail "$ios_lib hash mismatch (expected $ios_lib_sha, found $have)"; return 1; }
+    elif [[ "${MADEIRA_ALLOW_ABSENT_MSC_IOS_LIB:-0}" == "1" ]]; then
+        echo "deps: $ios_lib absent (runtime DXIL D3D12 conversion requires bundling it later)" >&2
+    else
+        _msc_fail "missing $ios_lib"; return 1
+    fi
     MSC_LIB_IOS="$ios_lib"
 
     MSC_HAVE_PKG=0 MSC_ROOT="" MSC_PAYLOAD="" MSC_LIB_MACOS=""

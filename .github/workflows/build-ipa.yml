@@ -3557,13 +3557,17 @@ jobs:
         shell: bash
         run: |
           INC="$GITHUB_WORKSPACE/madeira-d3d12/third_party/metal-shader-converter/include"
+          if [ "${GITHUB_REPOSITORY:-}" != "thebcd69/madeira-bcd" ]; then
+            export MADEIRA_ALLOW_ABSENT_MSC_IOS_LIB=1
+            echo "MADEIRA_ALLOW_ABSENT_MSC_IOS_LIB=1" >> "$GITHUB_ENV"
+          fi
           if ! bash -c 'source build/madeira-d3d12/deps.sh'; then
             echo "::error::the vendored Metal Shader Converter does not match its pinned hashes (build/madeira-d3d12/deps.sh)"
             exit 1
           fi
           echo "MADEIRA_MSC_INCLUDE=$INC" >> "$GITHUB_ENV"
           V=$(grep -E "define IR_VERSION_(MAJOR|MINOR|PATCH)" "$INC/metal_irconverter/ir_version.h" | awk '{print $3}' | paste -sd. -)
-          echo "::notice::Metal Shader Converter $V from the repository: headers vendored, iOS library tracked"
+          echo "::notice::Metal Shader Converter $V from the repository: headers vendored"
 
       # Upstream's Madeira Dock (Steam library helper): dockhost.exe is a build
       # output; without it the Dock stays hidden, so a failure here only warns.
