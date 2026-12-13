@@ -41,6 +41,12 @@ KNOWN = {
 }
 KNOWN_BACKDEPLOY = {
     "_$sScg4next9isolationxSgScA_pSgYi_tYaKFTwb": "ThrowingTaskGroup.next(isolation:), asks for iOS 18; the app needs iOS 18",
+    "_$sScG4next9isolationxSgScA_pSgYi_tYaFTwb": "TaskGroup.next(isolation:), @backDeployed(before: iOS 18.0) falls back on iOS 17",
+    "_$ss13withTaskGroup2of9returning9isolation4bodyq_xm_q_mScA_pSgYiq_ScGyxGzYaXEtYas8SendableRzr0_lFTwb": "withTaskGroup(of:returning:isolation:body:), @backDeployed(before: iOS 18.0) falls back on iOS 17",
+    "_$ss21withThrowingTaskGroup2of9returning9isolation4bodyq_xm_q_mScA_pSgYiq_Scgyxs5Error_pGzYaKXEtYaKs8SendableRzr0_lFTwb": "withThrowingTaskGroup(of:returning:isolation:body:), @backDeployed(before: iOS 18.0) falls back on iOS 17",
+    "_$ss23withCheckedContinuation9isolation8function_xScA_pSgYi_SSyScCyxs5NeverOGXEtYalFTwb": "withCheckedContinuation(isolation:function:_:), @backDeployed(before: iOS 18.0) falls back on iOS 17",
+    "_$ss27withTaskCancellationHandler9operation8onCancel9isolationxxyYaKXE_yyYbXEScA_pSgYitYaKlFTwb": "withTaskCancellationHandler(operation:onCancel:isolation:), @backDeployed(before: iOS 18.0) falls back on iOS 17",
+    "_$ss31withCheckedThrowingContinuation9isolation8function_xScA_pSgYi_SSyScCyxs5Error_pGXEtYaKlFTwb": "withCheckedThrowingContinuation(isolation:function:_:), @backDeployed(before: iOS 18.0) falls back on iOS 17",
 }
 LIBS = ("libSystem", "libc++", "libobjc")
 LINE = re.compile(r"^\s*(?:0x[0-9A-Fa-f]+\s+)?(\S+)\s+\[weak-import\]\s+\(from ([^)]+)\)")
