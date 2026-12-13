@@ -2154,6 +2154,9 @@ jobs:
           python3 tests/host/check-file-xattr-one-list.py
           python3 tools/patch-wine-file-xattr-one-list.py wine/dlls/ntdll/unix/file.c
 
+      - name: Guard os_sync_wait_on_address for iOS < 17.4
+        run: python3 tools/patch-wine-sync-ios17.py wine/dlls/ntdll/unix/sync.c
+
       # madeira-bcd (build 632, upstream Madeira 0.2.0 / Wine fork commits 9a64361cc + 3e1dcdfda; Terraria "Failed to load asset: PixelShader",
       # six logs, builds 576-592): NtQueryDirectoryFile reads a directory by its absolute path instead of through the cwd every pseudo-process
       # shares, and each process id has its own directory cache array. Fork commits (no script); this proves BCD's file.c scripts above still

@@ -100,6 +100,21 @@ def main() -> int:
         src = src.replace("return madeira_copy_all_devices();", "return MTLCopyAllDevices();", 1)
 
     src, wrapped = wrap_residency_functions(src)
+    # Upstream _MTLResidencySet_addAllocation has an unbraced @available check
+    # followed by two statements, leaving addAllocation: unguarded on iOS 17.
+    unbraced = (
+        "  if (@available(iOS 18.0, macOS 15.0, *))\n"
+        "    wmt_stale_check(params->arg, \"residency add\");   /* ml1156 */\n"
+        "    [(id<MTLResidencySet>)params->handle addAllocation:(id<MTLAllocation>)params->arg];"
+    )
+    braced = (
+        "  if (@available(iOS 18.0, macOS 15.0, *)) {\n"
+        "    wmt_stale_check(params->arg, \"residency add\");   /* ml1156 */\n"
+        "    [(id)params->handle addAllocation:(id<MTLAllocation>)params->arg];\n"
+        "  }"
+    )
+    if unbraced in src:
+        src = src.replace(unbraced, braced, 1)
     # Catch any remaining id<MTLResidencySet> type references (e.g. casts/structs)
     src = src.replace("id<MTLResidencySet>", "id")
 
